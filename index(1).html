@@ -1,0 +1,900 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>2차시 · 나를 닮은 캐릭터 만들기</title>
+<style>
+  :root{
+    --orange:#E8863A; --orangeD:#C96F23; --brown:#5C4033; --text:#3D2B1F;
+    --peach:#FDF0E3; --peach2:#FFE3C8; --teal:#3E7D8F; --tealBg:#E4F1F4;
+    --green:#6FA05E; --greenBg:#EAF3E4; --mut:#9A8574; --card:#FFF9F2;
+    --lav:#8E7CC3; --lavBg:#EFEAF7; --line:#EFDCC8;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  body{
+    margin:0; font-family:"Malgun Gothic","맑은 고딕",-apple-system,sans-serif;
+    background:#FFFDFA; color:var(--text); font-size:18px; line-height:1.55;
+    padding-bottom:96px;
+  }
+  header{
+    background:var(--orange); color:#fff; padding:14px 18px;
+    display:flex; align-items:center; gap:12px; position:sticky; top:0; z-index:50;
+  }
+  header .t1{font-size:14px; opacity:.9;}
+  header .t2{font-size:22px; font-weight:800; line-height:1.2;}
+  header .goal{
+    margin-left:auto; background:rgba(255,255,255,.22); padding:8px 14px;
+    border-radius:999px; font-size:14px; font-weight:700; white-space:nowrap;
+  }
+  main{max-width:1100px; margin:0 auto; padding:18px 16px 40px;}
+  .screen{display:none;}
+  .screen.on{display:block;}
+
+  h2{font-size:26px; margin:6px 0 4px; color:var(--brown);}
+  .sub{color:var(--mut); font-size:16px; margin:0 0 18px;}
+
+  .group{margin-bottom:26px;}
+  .glabel{
+    display:flex; align-items:center; gap:10px; margin:0 0 12px; font-size:20px;
+    font-weight:800; color:var(--brown);
+  }
+  .count{
+    font-size:15px; font-weight:700; color:var(--orangeD);
+    background:var(--peach); padding:5px 12px; border-radius:999px;
+  }
+  .count.full{background:var(--greenBg); color:var(--green);}
+
+  .cards{display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:10px;}
+  .chip{
+    border:2px solid var(--line); background:var(--card); border-radius:16px;
+    padding:16px 10px; text-align:center; font-size:18px; font-weight:700;
+    color:var(--text); cursor:pointer; min-height:68px; user-select:none;
+    display:flex; align-items:center; justify-content:center;
+  }
+  .chip:active{transform:scale(.97);}
+  .chip.sel{background:var(--orange); border-color:var(--orangeD); color:#fff;}
+  .chip.lock{opacity:.42;}
+
+  .writein{
+    display:flex; gap:8px; margin-top:12px; align-items:center; flex-wrap:wrap;
+  }
+  .writein input{
+    flex:1; min-width:180px; font-family:inherit; font-size:18px; padding:14px 14px;
+    border:2px dashed var(--orange); border-radius:14px; background:#fff; color:var(--text);
+  }
+  .writein input:focus{outline:none; border-style:solid;}
+  .btn{
+    border:none; border-radius:14px; padding:14px 20px; font-family:inherit;
+    font-size:17px; font-weight:800; cursor:pointer; background:var(--teal); color:#fff;
+    min-height:52px;
+  }
+  .btn:active{transform:scale(.97);}
+  .btn.gray{background:var(--mut);}
+  .btn.green{background:var(--green);}
+  .btn.big{font-size:22px; padding:20px 28px; width:100%; background:var(--orange); min-height:70px;}
+
+  .mine{
+    background:var(--tealBg); border-radius:16px; padding:14px 16px; margin-top:14px;
+    font-size:17px; min-height:56px;
+  }
+  .mine b{color:var(--teal);}
+  .mine .none{color:var(--mut); font-weight:normal;}
+
+  .promptbox{
+    background:var(--card); border:2px dashed var(--orange); border-radius:18px;
+    padding:18px; white-space:pre-wrap; font-size:17px; line-height:1.7;
+    min-height:200px;
+  }
+  .toggle{display:flex; gap:10px; margin-bottom:14px; flex-wrap:wrap;}
+  .toggle button{
+    border:2px solid var(--line); background:#fff; color:var(--brown);
+    border-radius:999px; padding:12px 20px; font-family:inherit; font-size:17px;
+    font-weight:800; cursor:pointer; min-height:52px;
+  }
+  .toggle button.on{background:var(--teal); border-color:var(--teal); color:#fff;}
+
+  .steps{display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:12px; margin:16px 0 0;}
+  .step{background:var(--peach); border-radius:16px; padding:16px;}
+  .step .n{
+    width:34px; height:34px; border-radius:50%; background:var(--orange); color:#fff;
+    display:flex; align-items:center; justify-content:center; font-weight:800; margin-bottom:8px;
+  }
+  .step .h{font-weight:800; color:var(--brown); font-size:18px; margin-bottom:4px;}
+  .step .d{font-size:15px; color:var(--text);}
+
+  .fields{display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:12px;}
+  .field label{display:block; font-weight:800; color:var(--brown); margin-bottom:6px; font-size:17px;}
+  .field input, .field textarea{
+    width:100%; font-family:inherit; font-size:18px; padding:14px;
+    border:2px solid var(--line); border-radius:14px; background:#fff; color:var(--text);
+  }
+  .field textarea{min-height:84px; resize:vertical;}
+  .field input:focus, .field textarea:focus{outline:none; border-color:var(--orange);}
+
+  .magic{display:grid; grid-template-columns:repeat(auto-fill,minmax(240px,1fr)); gap:12px;}
+  .magic button{
+    background:var(--lavBg); border:2px solid #DDD2F0; border-radius:16px; padding:18px 14px;
+    font-family:inherit; font-size:18px; font-weight:800; color:var(--brown);
+    cursor:pointer; text-align:left; min-height:70px;
+  }
+  .magic button:active{transform:scale(.97);}
+
+  .tip{background:var(--greenBg); border-radius:16px; padding:16px 18px; margin-top:20px; font-size:16px;}
+  .tip b{color:var(--green); display:block; margin-bottom:6px; font-size:17px;}
+
+  .divider{border:none; border-top:3px dotted var(--line); margin:34px 0 24px;}
+  .sechead{
+    display:flex; align-items:center; gap:12px; margin:0 0 6px;
+    font-size:23px; font-weight:800; color:var(--brown);
+  }
+  .sechead .badge{
+    width:40px; height:40px; border-radius:50%; background:var(--teal); color:#fff;
+    display:flex; align-items:center; justify-content:center; font-size:19px; flex:none;
+  }
+  .paste{
+    width:100%; font-family:inherit; font-size:17px; padding:16px; line-height:1.6;
+    border:2px dashed var(--teal); border-radius:16px; background:#fff; color:var(--text);
+    min-height:150px; resize:vertical;
+  }
+  .paste:focus{outline:none; border-style:solid;}
+
+  .parsed{
+    margin-top:16px; background:var(--tealBg); border-radius:16px; padding:8px 16px; display:none;
+  }
+  .parsed.on{display:block;}
+  .pline{
+    display:flex; gap:12px; padding:11px 0; border-bottom:1px solid #CFE4EA;
+    align-items:flex-start; font-size:17px;
+  }
+  .pline:last-child{border-bottom:none;}
+  .pline .k{font-weight:800; color:var(--teal); flex:none; width:120px;}
+  .pline .v{flex:1; color:var(--text); word-break:break-word;}
+  .pline .v.miss{color:#C0392B; font-weight:700;}
+
+  .sheetbox{
+    margin-top:16px; background:var(--card); border:2px dashed var(--lav); border-radius:18px;
+    padding:18px; white-space:pre-wrap; font-size:17px; line-height:1.7; display:none;
+  }
+  .sheetbox.on{display:block;}
+
+  .row{display:flex; gap:12px; flex-wrap:wrap; margin-top:16px;}
+  .row .btn{flex:1; min-width:170px;}
+
+  nav{
+    position:fixed; bottom:0; left:0; right:0; background:#fff;
+    border-top:2px solid var(--line); display:flex; z-index:60;
+  }
+  nav button{
+    flex:1; border:none; background:none; font-family:inherit; padding:12px 4px 14px;
+    cursor:pointer; color:var(--mut); font-size:14px; font-weight:700; min-height:80px;
+  }
+  nav button .num{
+    display:block; width:34px; height:34px; margin:0 auto 4px; border-radius:50%;
+    background:var(--peach2); color:var(--orangeD); line-height:34px; font-size:16px; font-weight:800;
+  }
+  nav button.on{color:var(--orangeD);}
+  nav button.on .num{background:var(--orange); color:#fff;}
+  nav button .lbl{display:block; font-size:14px;}
+
+  .toast{
+    position:fixed; left:50%; bottom:110px; transform:translateX(-50%);
+    background:var(--brown); color:#fff; padding:16px 28px; border-radius:999px;
+    font-size:19px; font-weight:800; opacity:0; pointer-events:none;
+    transition:opacity .18s; z-index:99;
+  }
+  .toast.on{opacity:1;}
+
+  @media print{
+    header, nav, .toggle, .row, .btn, .tip{display:none !important;}
+    body{padding:0; background:#fff;}
+    .screen{display:block !important; page-break-after:always;}
+  }
+  @media (max-width:560px){
+    header .goal{display:none;}
+    h2{font-size:22px;}
+    .cards{grid-template-columns:repeat(auto-fill,minmax(120px,1fr));}
+    .chip{font-size:16px; padding:14px 6px;}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <div class="t1">2차시 · AI와 함께! 그림책 작가</div>
+    <div class="t2">나를 닮은 캐릭터 만들기</div>
+  </div>
+  <div class="goal">오늘의 목표 · 내 캐릭터 소개 7가지 완성하기</div>
+</header>
+
+<main>
+
+  <!-- ① 나를 고르기 -->
+  <section class="screen on" id="s1">
+    <h2>나를 고르기</h2>
+    <p class="sub">나랑 닮은 것을 손가락으로 톡! 눌러요. 없으면 아래 칸에 직접 써도 돼요.</p>
+
+    <div class="group" data-key="personality" data-max="3">
+      <div class="glabel">나는 이런 사람이에요 <span class="count">0 / 3</span></div>
+      <div class="cards"></div>
+      <div class="writein">
+        <input type="text" placeholder="여기에 직접 쓰기" maxlength="14">
+        <button class="btn gray add">넣기</button>
+      </div>
+    </div>
+
+    <div class="group" data-key="likes" data-max="3">
+      <div class="glabel">내가 좋아하는 것 <span class="count">0 / 3</span></div>
+      <div class="cards"></div>
+      <div class="writein">
+        <input type="text" placeholder="여기에 직접 쓰기" maxlength="14">
+        <button class="btn gray add">넣기</button>
+      </div>
+    </div>
+
+    <div class="group" data-key="skills" data-max="2">
+      <div class="glabel">내가 잘하는 것 <span class="count">0 / 2</span></div>
+      <div class="cards"></div>
+      <div class="writein">
+        <input type="text" placeholder="여기에 직접 쓰기" maxlength="14">
+        <button class="btn gray add">넣기</button>
+      </div>
+    </div>
+
+    <div class="mine" id="mine1"></div>
+    <div class="row">
+      <button class="btn" onclick="go(2)">다 골랐어요 · 주문 만들러 가기</button>
+      <button class="btn gray" onclick="resetAll()">처음부터 다시</button>
+    </div>
+  </section>
+
+  <!-- ② 주문 만들기 -->
+  <section class="screen" id="s2">
+    <h2>매직 주문 만들기</h2>
+    <p class="sub">고른 것이 자동으로 주문이 됐어요. 복사해서 제미나이에 붙여넣어요.</p>
+
+    <div class="toggle">
+      <button class="on" data-mode="full">선생님과 함께 쓰는 주문</button>
+      <button data-mode="kid">짧은 어린이 주문</button>
+    </div>
+
+    <div class="promptbox" id="promptOut"></div>
+
+    <button class="btn big" onclick="copyPrompt()">주문 복사하기</button>
+
+    <div class="steps">
+      <div class="step"><div class="n">1</div><div class="h">복사 누르기</div><div class="d">위의 큰 버튼을 눌러요</div></div>
+      <div class="step"><div class="n">2</div><div class="h">제미나이 열기</div><div class="d">태블릿에서 제미나이 앱을 열어요</div></div>
+      <div class="step"><div class="n">3</div><div class="h">붙여넣고 보내기</div><div class="d">입력칸을 꾹 눌러 붙여넣기 → 보내요</div></div>
+      <div class="step"><div class="n">4</div><div class="h">답을 전부 복사</div><div class="d">AI가 준 답을 길게 눌러 모두 복사해요</div></div>
+      <div class="step"><div class="n">5</div><div class="h">아래에 붙여넣기</div><div class="d">아래 칸에 붙여넣고 분석 버튼을 눌러요</div></div>
+    </div>
+
+    <hr class="divider">
+
+    <div class="sechead"><span class="badge">＋</span>AI 답 붙여넣기</div>
+    <p class="sub">제미나이가 준 답을 <b>전부 복사</b>해서 아래 칸에 붙여넣고 버튼을 눌러요. 알아서 7칸에 나눠 넣어 줘요.</p>
+
+    <textarea class="paste" id="pasteIn" placeholder="여기에 붙여넣어요.&#10;&#10;(예)&#10;1. 캐릭터 이름: 파도롱&#10;2. 캐릭터 유형: 바다에서 온 해달&#10;3. 외형 설명: 동글동글한 갈색 해달, 조개 목걸이&#10;..."></textarea>
+
+    <div class="row">
+      <button class="btn big" onclick="analyzePaste()">분석해서 7칸에 넣기</button>
+    </div>
+
+    <div class="parsed" id="parsedBox"></div>
+
+    <div class="row" id="afterParse" style="display:none">
+      <button class="btn green" onclick="sendToCard()">내 캐릭터 적기로 보내기</button>
+      <button class="btn" style="background:var(--lav)" onclick="makeSheetPrompt()">이 캐릭터로 그림 주문 만들기</button>
+    </div>
+
+    <div class="toggle" id="sheetLangRow" style="display:none">
+      <button class="on" data-lang="ko">한글 주문 (제미나이 · GPT)</button>
+      <button data-lang="en">영문 주문 (미드저니 · 레오나르도)</button>
+    </div>
+
+    <div class="sheetbox" id="sheetOut"></div>
+    <div class="row" id="sheetRow" style="display:none">
+      <button class="btn big" style="background:var(--lav)" onclick="copySheet()">그림 주문 복사하기</button>
+    </div>
+
+    <div class="tip" id="sheetTip" style="display:none">
+      <b>붙여넣고 이렇게 말해요</b>
+      그림이 나오면 확인해요 — 정면·측면·후면의 <b style="display:inline">얼굴과 옷이 똑같은지</b>, 한글 글자가 <b style="display:inline">안 깨졌는지</b>.<br>
+      다르면 "세 그림의 옷과 색을 똑같이 해 줘", 글자가 깨지면 "글자를 또렷하게 다시 써 줘" 라고 부탁해요.
+    </div>
+
+    <div class="row">
+      <button class="btn gray" onclick="go(1)">다시 고르러 가기</button>
+      <button class="btn green" onclick="go(3)">내 캐릭터 적으러 가기</button>
+    </div>
+  </section>
+
+  <!-- ③ 내 캐릭터 적기 -->
+  <section class="screen" id="s3">
+    <h2>내 캐릭터 적기</h2>
+    <p class="sub">AI가 준 7가지를 칸에 옮겨 적어요. 마음에 안 드는 건 내 말로 바꿔도 돼요!</p>
+
+    <div class="fields">
+      <div class="field"><label>내 이름</label><input id="f0" placeholder="예) 김하늘"></div>
+      <div class="field"><label>1. 캐릭터 이름</label><input id="f1" placeholder="예) 파도롱"></div>
+      <div class="field"><label>2. 캐릭터 유형</label><input id="f2" placeholder="예) 바다에서 온 해달"></div>
+      <div class="field"><label>4. 성격</label><input id="f4" placeholder="예) 씩씩하고 다정해요"></div>
+      <div class="field"><label>5. 좋아하는 것</label><input id="f5" placeholder="예) 바다, 아이스크림, 그림"></div>
+      <div class="field"><label>6. 특기</label><input id="f6" placeholder="예) 그림을 잘 그려요"></div>
+    </div>
+    <div class="field" style="margin-top:12px"><label>3. 외형 설명</label><textarea id="f3" placeholder="어떻게 생겼는지 적어요"></textarea></div>
+    <div class="field" style="margin-top:12px"><label>7. 한 줄 소개</label><textarea id="f7" placeholder="예) 바다를 지키는 씩씩한 해달이야!"></textarea></div>
+
+    <div class="row">
+      <button class="btn green" onclick="saveCard()">내 캐릭터 카드 저장하기</button>
+      <button class="btn" style="background:var(--lav)" onclick="sheetFromCard()">이 캐릭터로 그림 주문 만들기</button>
+      <button class="btn" onclick="window.print()">종이로 인쇄하기</button>
+      <button class="btn gray" onclick="go(4)">고치고 싶어요</button>
+    </div>
+
+    <div class="tip">
+      <b>저장한 파일은 다음 시간에 꼭 가져와요</b>
+      3차시에 이 7가지로 캐릭터 그림을 만들어요. 저장 버튼을 누르면 파일이 하나 만들어져요.
+    </div>
+  </section>
+
+  <!-- ④ 고치기 마법의 말 -->
+  <section class="screen" id="s4">
+    <h2>고치기 마법의 말</h2>
+    <p class="sub">한 번에 하나씩만 부탁해요. 버튼을 누르면 복사돼요.</p>
+    <div class="magic" id="magicList"></div>
+
+    <div class="tip">
+      <b>이럴 땐 이렇게</b>
+      · 이름이 어려워요 → "이름을 더 쉽게 해 줘"<br>
+      · 나랑 안 닮았어요 → 내가 고른 것을 다시 말해 줘요<br>
+      · 너무 길어요 → "더 짧게 써 줘"
+    </div>
+
+    <div class="row">
+      <button class="btn gray" onclick="go(2)">주문으로 돌아가기</button>
+      <button class="btn green" onclick="go(3)">다 됐어요 · 적으러 가기</button>
+    </div>
+  </section>
+
+</main>
+
+<nav>
+  <button class="on" data-go="1"><span class="num">1</span><span class="lbl">나를 고르기</span></button>
+  <button data-go="2"><span class="num">2</span><span class="lbl">주문 만들기</span></button>
+  <button data-go="3"><span class="num">3</span><span class="lbl">캐릭터 적기</span></button>
+  <button data-go="4"><span class="num">4</span><span class="lbl">고치는 말</span></button>
+</nav>
+
+<div class="toast" id="toast">복사했어요!</div>
+
+<script>
+(function(){
+  "use strict";
+
+  var OPTIONS = {
+    personality: ["씩씩해요","조용해요","장난꾸러기","다정해요","호기심 많아요","웃음이 많아요",
+                  "꼼꼼해요","용감해요","느긋해요","부끄러움 많아요","잘 도와줘요","상상을 좋아해요"],
+    likes:       ["바다","섬","동백꽃","공룡","우주","그림 그리기","달리기","아이스크림",
+                  "강아지·고양이","축구","책 읽기","노래·춤"],
+    skills:      ["그림 잘 그려요","달리기 빨라요","노래 잘해요","잘 웃겨요","이야기 잘 만들어요",
+                  "친구를 잘 도와줘요","만들기 잘해요","춤을 잘 춰요","잘 기억해요","정리를 잘해요"]
+  };
+
+  var MAGIC = [
+    "더 귀엽게 해 줘",
+    "이름을 더 쉽게 해 줘",
+    "이름을 더 재미있게 해 줘",
+    "토끼로 바꿔 줘",
+    "색깔을 바꿔 줘",
+    "모자를 씌워 줘",
+    "더 짧게 써 줘",
+    "더 씩씩하게 해 줘",
+    "바다와 어울리게 해 줘"
+  ];
+
+  var picked = { personality: [], likes: [], skills: [] };
+  var mode = "full";
+
+  /* ---------- 화면 이동 ---------- */
+  window.go = function(n){
+    var i;
+    var screens = document.querySelectorAll(".screen");
+    for(i=0;i<screens.length;i++){ screens[i].classList.remove("on"); }
+    document.getElementById("s"+n).classList.add("on");
+    var navs = document.querySelectorAll("nav button");
+    for(i=0;i<navs.length;i++){
+      navs[i].classList.toggle("on", navs[i].getAttribute("data-go") === String(n));
+    }
+    if(n === 2){ renderPrompt(); }
+    window.scrollTo(0,0);
+  };
+
+  /* ---------- 카드 만들기 ---------- */
+  function buildGroup(group){
+    var key = group.getAttribute("data-key");
+    var box = group.querySelector(".cards");
+    box.innerHTML = "";
+    OPTIONS[key].forEach(function(txt){
+      box.appendChild(makeChip(key, txt));
+    });
+  }
+
+  function makeChip(key, txt){
+    var b = document.createElement("div");
+    b.className = "chip";
+    b.textContent = txt;
+    b.setAttribute("data-key", key);
+    b.setAttribute("data-val", txt);
+    b.addEventListener("click", function(){ toggleChip(key, txt); });
+    return b;
+  }
+
+  function maxOf(key){
+    var g = document.querySelector('.group[data-key="'+key+'"]');
+    return parseInt(g.getAttribute("data-max"), 10);
+  }
+
+  function toggleChip(key, txt){
+    var arr = picked[key];
+    var i = arr.indexOf(txt);
+    if(i > -1){
+      arr.splice(i,1);
+    } else {
+      if(arr.length >= maxOf(key)){
+        toast("먼저 하나를 빼 주세요");
+        return;
+      }
+      arr.push(txt);
+    }
+    refresh();
+  }
+
+  /* ---------- 직접 쓰기 ---------- */
+  function addWritein(group){
+    var key = group.getAttribute("data-key");
+    var input = group.querySelector("input");
+    var txt = (input.value || "").trim();
+    if(!txt){ toast("먼저 글자를 써 주세요"); return; }
+    if(picked[key].indexOf(txt) > -1){ toast("이미 골랐어요"); return; }
+    if(picked[key].length >= maxOf(key)){ toast("먼저 하나를 빼 주세요"); return; }
+    if(OPTIONS[key].indexOf(txt) === -1){
+      OPTIONS[key].push(txt);
+      group.querySelector(".cards").appendChild(makeChip(key, txt));
+    }
+    picked[key].push(txt);
+    input.value = "";
+    refresh();
+  }
+
+  /* ---------- 화면 갱신 ---------- */
+  function refresh(){
+    var groups = document.querySelectorAll(".group");
+    for(var g=0; g<groups.length; g++){
+      var key = groups[g].getAttribute("data-key");
+      var max = maxOf(key);
+      var arr = picked[key];
+      var chips = groups[g].querySelectorAll(".chip");
+      for(var c=0; c<chips.length; c++){
+        var v = chips[c].getAttribute("data-val");
+        var on = arr.indexOf(v) > -1;
+        chips[c].classList.toggle("sel", on);
+        chips[c].classList.toggle("lock", !on && arr.length >= max);
+      }
+      var cnt = groups[g].querySelector(".count");
+      cnt.textContent = arr.length + " / " + max;
+      cnt.classList.toggle("full", arr.length === max);
+    }
+    renderMine();
+    renderPrompt();
+  }
+
+  function join(key, alt){
+    return picked[key].length ? picked[key].join(", ") : alt;
+  }
+
+  function renderMine(){
+    var total = picked.personality.length + picked.likes.length + picked.skills.length;
+    var el = document.getElementById("mine1");
+    if(total === 0){
+      el.innerHTML = '<span class="none">아직 아무것도 고르지 않았어요. 위에서 톡톡 눌러 보세요!</span>';
+      return;
+    }
+    el.innerHTML =
+      "<b>내가 고른 것</b><br>" +
+      "성격 · " + join("personality","(아직 없어요)") + "<br>" +
+      "좋아하는 것 · " + join("likes","(아직 없어요)") + "<br>" +
+      "잘하는 것 · " + join("skills","(아직 없어요)");
+  }
+
+  /* ---------- 프롬프트 ---------- */
+  function promptText(){
+    var p = join("personality","(고르는 중)");
+    var l = join("likes","(고르는 중)");
+    var s = join("skills","(고르는 중)");
+    if(mode === "kid"){
+      return "나는 " + p + ". 그리고 " + l + "을(를) 좋아해.\n" +
+             "나는 " + s + ".\n" +
+             "나를 닮은 캐릭터를 만들어 줘! 이름도 지어 줘.";
+    }
+    return "당신은 그림책 캐릭터 기획자입니다. 내 성격과 특징을 분석하여 나를 가장 잘 표현하는 캐릭터를 만들어 주세요. " +
+           "동물, 식물, 사물, 자연현상, 판타지 존재 중 가장 어울리는 형태를 골라 주세요.\n\n" +
+           "내 특징\n" +
+           "- 성격: " + p + "\n" +
+           "- 좋아하는 것: " + l + "\n" +
+           "- 잘하는 것: " + s + "\n\n" +
+           "다음 형식으로 작성하세요.\n" +
+           "1. 캐릭터 이름  2. 캐릭터 유형  3. 외형 설명  4. 성격\n" +
+           "5. 좋아하는 것  6. 특기  7. 한 줄 소개\n\n" +
+           "초등학교 2학년이 읽을 수 있게 쉬운 말로, 짧게 써 주세요.";
+  }
+
+  function renderPrompt(){
+    document.getElementById("promptOut").textContent = promptText();
+  }
+
+  /* ---------- 복사 ---------- */
+  function copyText(txt, msg){
+    function fallback(){
+      var ta = document.createElement("textarea");
+      ta.value = txt;
+      ta.setAttribute("readonly","");
+      ta.style.position = "fixed";
+      ta.style.left = "-9999px";
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand("copy"); } catch(e){}
+      document.body.removeChild(ta);
+      toast(msg);
+    }
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(txt).then(function(){ toast(msg); }, fallback);
+    } else {
+      fallback();
+    }
+  }
+
+  window.copyPrompt = function(){
+    var total = picked.personality.length + picked.likes.length + picked.skills.length;
+    if(total === 0){ toast("먼저 나를 골라 주세요"); go(1); return; }
+    copyText(promptText(), "복사했어요!");
+  };
+
+  /* ---------- AI 답 분석 ---------- */
+  // 라벨은 긴 것부터 검사한다 (캐릭터 이름 > 이름, 한 줄 소개 > 소개)
+  var LABELS = [
+    { key:"name",  field:"f1", ko:"캐릭터 이름", alias:["캐릭터 이름","캐릭터이름","캐릭터명","이름"] },
+    { key:"type",  field:"f2", ko:"캐릭터 유형", alias:["캐릭터 유형","캐릭터유형","캐릭터 타입","유형","종류"] },
+    { key:"look",  field:"f3", ko:"외형 설명",   alias:["외형 설명","외형설명","외형","생김새","모습","겉모습"], multi:true },
+    { key:"pers",  field:"f4", ko:"성격",        alias:["성격"] },
+    { key:"likes", field:"f5", ko:"좋아하는 것", alias:["좋아하는 것","좋아하는것","좋아하는 거","취향"] },
+    { key:"skill", field:"f6", ko:"특기",        alias:["특기","잘하는 것","잘하는것"] },
+    { key:"intro", field:"f7", ko:"한 줄 소개",  alias:["한 줄 소개","한줄 소개","한줄소개","한 줄소개","소개말","소개"] }
+  ];
+
+  var parsed = null;
+
+  function cleanLine(s){
+    return s
+      .replace(/[*_`#>]/g, "")            // 마크다운 기호
+      .replace(/^\s*[-•▪●·]\s*/, "")      // 글머리표
+      .replace(/^\s*\d+\s*[.)、]\s*/, "") // 1. 1) 1、
+      .replace(/^\s*\[\s*\d*\s*\]\s*/, "")
+      .replace(/ /g, " ")
+      .trim();
+  }
+
+  function matchLabel(line){
+    var i, j, lab, a, rest, head;
+    for(i=0; i<LABELS.length; i++){
+      lab = LABELS[i];
+      for(j=0; j<lab.alias.length; j++){
+        a = lab.alias[j];
+        if(line.indexOf(a) !== 0){ continue; }
+        rest = line.slice(a.length);
+        // 라벨 뒤에 구분자(: - = 등)나 줄끝만 허용 → "이름은 왜" 같은 오탐 방지
+        head = rest.match(/^\s*[:：\-–—=>·]?\s*/);
+        if(!head){ continue; }
+        if(rest.length && !/^[\s:：\-–—=>·]/.test(rest)){ continue; }
+        return { lab: lab, value: rest.slice(head[0].length).trim() };
+      }
+    }
+    return null;
+  }
+
+  function parseAnswer(raw){
+    var out = {};
+    var lines = String(raw).split(/\r?\n/);
+    var cur = null, buf = [], i, line, m;
+
+    function flush(){
+      if(cur){
+        var v = buf.join(" ").replace(/\s+/g," ").trim();
+        if(v && !out[cur.key]){ out[cur.key] = v; }
+      }
+      cur = null; buf = [];
+    }
+
+    for(i=0; i<lines.length; i++){
+      line = cleanLine(lines[i]);
+      if(!line){ continue; }
+      m = matchLabel(line);
+      if(m){
+        flush();
+        cur = m.lab;
+        if(m.value){ buf.push(m.value); }
+      } else if(cur){
+        // 값이 아직 없으면 다음 줄이 값 / 외형 설명만 여러 줄 이어붙임
+        // (AI가 뒤에 덧붙이는 "마음에 들면 알려줘!" 같은 잡담이 값에 섞이는 것을 막는다)
+        if(buf.length === 0 || (cur.multi && buf.length < 4)){ buf.push(line); }
+      }
+    }
+    flush();
+    return out;
+  }
+
+  function renderParsed(){
+    var box = document.getElementById("parsedBox");
+    var html = "", found = 0, i, lab, v;
+    for(i=0; i<LABELS.length; i++){
+      lab = LABELS[i];
+      v = parsed[lab.key];
+      if(v){ found++; }
+      html += '<div class="pline"><div class="k">' + (i+1) + ". " + lab.ko + '</div>' +
+              '<div class="v' + (v ? '' : ' miss') + '">' +
+              (v ? esc(v) : "못 찾았어요 · 직접 적어요") + '</div></div>';
+    }
+    box.innerHTML = html;
+    box.classList.add("on");
+    return found;
+  }
+
+  function esc(s){
+    return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+  }
+
+  window.analyzePaste = function(){
+    var raw = (document.getElementById("pasteIn").value || "").trim();
+    if(!raw){ toast("먼저 답을 붙여넣어요"); return; }
+    parsed = parseAnswer(raw);
+    var found = renderParsed();
+    document.getElementById("afterParse").style.display = found ? "flex" : "none";
+    document.getElementById("sheetOut").classList.remove("on");
+    document.getElementById("sheetRow").style.display = "none";
+    if(found === 0){
+      toast("못 찾았어요. 직접 적어도 돼요!");
+    } else if(found === 7){
+      toast("7칸 모두 찾았어요!");
+    } else {
+      toast(found + "칸을 찾았어요");
+    }
+  };
+
+  window.sendToCard = function(){
+    if(!parsed){ toast("먼저 분석 버튼을 눌러요"); return; }
+    var i, lab;
+    for(i=0; i<LABELS.length; i++){
+      lab = LABELS[i];
+      if(parsed[lab.key]){ document.getElementById(lab.field).value = parsed[lab.key]; }
+    }
+    toast("칸에 넣었어요!");
+    go(3);
+  };
+
+  var sheetLang = "ko";
+
+  function fieldVal(key){
+    var i, lab;
+    for(i=0; i<LABELS.length; i++){
+      lab = LABELS[i];
+      if(lab.key === key){
+        // 3번 화면에서 고쳐 적은 값이 항상 우선한다
+        return (document.getElementById(lab.field).value || "").trim() ||
+               (parsed && parsed[key]) || "";
+      }
+    }
+    return "";
+  }
+
+  function sheetPromptText(){
+    var name  = fieldVal("name")  || "( 이름을 적어요 )";
+    var type  = fieldVal("type")  || "( 유형을 적어요 )";
+    var look  = fieldVal("look")  || "( 외형을 적어요 )";
+    var pers  = fieldVal("pers")  || "( 성격을 적어요 )";
+    var likes = fieldVal("likes") || "( 좋아하는 것을 적어요 )";
+    var skill = fieldVal("skill") || "";
+    var intro = fieldVal("intro") || "( 한 줄 소개를 적어요 )";
+
+    // 세 번째 표정은 아이의 특기를 반영한다
+    var exp3 = skill ? (skill.replace(/[.!?]$/,"") + " 하는 모습") : "신나는 기분";
+    var skillTxt = skill || "( 특기를 적어요 )";
+
+    if(sheetLang === "en"){
+      return "Create ONE single character design sheet image, children's picture book style.\n\n" +
+        "[Character]\n" +
+        "- Name: " + name + "\n" +
+        "- Type: " + type + "\n" +
+        "- Appearance: " + look + "\n" +
+        "- Personality: " + pers + "\n" +
+        "- Likes: " + likes + "\n" +
+        "- Special skill: " + skillTxt + "\n" +
+        "- One line intro: " + intro + "\n\n" +
+        "[Layout] horizontal 4:3, pure white background, all 5 blocks in one image\n" +
+        "1) TOP CENTER: a rounded beige name plaque with dashed border. Inside, large Korean text \"" + name + "\" followed by its romanization in parentheses. Under it, smaller Korean text \"" + intro + "\". Small themed decorations on both sides of the plaque.\n" +
+        "2) UPPER ROW: three identical full-body views side by side - front, side, back. Above each, a small rounded beige tag with Korean text \"정면\", \"측면\", \"후면\". Face, outfit, colors and props must be EXACTLY the same in all three.\n" +
+        "3) MIDDLE LEFT: a small tag with Korean text \"표정\". Four bust-up expressions in one row. Korean caption under each: \"① 다정한 미소\", \"② 궁금한 생각\", \"③ " + exp3 + "\", \"④ 편안한 휴식\".\n" +
+        "4) MIDDLE RIGHT: a small tag with Korean text \"대표 포즈\". One larger full-body signature pose. A speech bubble beside it containing Korean text \"" + intro + "\". Faint doodle-sketch decorations behind it.\n" +
+        "5) BOTTOM ROW: a small tag with Korean text \"소품\". Six props the character would carry, chosen from its likes and skill, in one row, separated by thin vertical dashed lines, each with its Korean name written underneath.\n\n" +
+        "[Style]\n" +
+        "- soft watercolor and colored pencil texture, warm pastel palette\n" +
+        "- thin brown outlines, round friendly shapes, big shiny eyes\n" +
+        "- white background, very soft shadows\n" +
+        "- name tags: light beige rounded rectangles with dashed borders\n\n" +
+        "[Text rules]\n" +
+        "- Render every Korean string above EXACTLY as written, clearly and without distortion.\n" +
+        "- Use English only inside the parentheses next to the name.\n" +
+        "- No extra text anywhere else.";
+    }
+
+    return "아래 조건대로 어린이 그림책 스타일 「캐릭터 디자인 시트」 이미지를 한 장으로 만들어 주세요.\n\n" +
+      "[캐릭터 정보]\n" +
+      "1. 이름: " + name + "\n" +
+      "2. 유형: " + type + "\n" +
+      "3. 외형: " + look + "\n" +
+      "4. 성격: " + pers + "\n" +
+      "5. 좋아하는 것: " + likes + "\n" +
+      "6. 특기: " + skillTxt + "\n" +
+      "7. 한 줄 소개: " + intro + "\n\n" +
+      "[화면 구성] 가로형(4:3), 흰 배경, 아래 5칸을 한 장에 모두 담기\n\n" +
+      "① 맨 위 가운데 — 연한 베이지색 둥근 이름표 안에 큰 글씨로 「" + name + "」 을 쓰고 그 옆 괄호 안에 영문 이름을 씁니다. 이름표 아래 작은 글씨로 「" + intro + "」 를 씁니다. 이름표 양옆에 캐릭터와 어울리는 작은 장식을 놓습니다.\n\n" +
+      "② 윗줄 — 전신 그림 3개를 왼쪽부터 나란히 놓습니다. 각 그림 위 작은 이름표에 「정면」 「측면」 「후면」 이라고 씁니다. 세 그림의 얼굴·옷·색·소품이 완전히 똑같아야 합니다.\n\n" +
+      "③ 가운데 왼쪽 — 「표정」 이름표를 달고, 상반신 표정 4개를 한 줄로 놓습니다. 각 그림 아래에 「① 다정한 미소」 「② 궁금한 생각」 「③ " + exp3 + "」 「④ 편안한 휴식」 이라고 씁니다.\n\n" +
+      "④ 가운데 오른쪽 — 「대표 포즈」 이름표를 달고, 캐릭터다운 자세의 전신 그림을 크게 그립니다. 옆에 말풍선을 놓고 그 안에 「" + intro + "」 라고 씁니다. 뒤쪽에는 옅은 색 낙서 같은 배경 장식을 넣습니다.\n\n" +
+      "⑤ 맨 아래 — 「소품」 이름표를 달고, 캐릭터가 늘 가지고 다닐 만한 소품 6개를 위의 좋아하는 것·특기에서 골라 한 줄로 늘어놓습니다. 소품 사이는 세로 점선으로 나누고, 각 소품 아래에 이름을 씁니다.\n\n" +
+      "[그림 스타일]\n" +
+      "- 어린이 그림책 일러스트, 부드러운 수채·색연필 질감\n" +
+      "- 따뜻하고 연한 색감, 가는 갈색 외곽선, 크고 동그란 눈\n" +
+      "- 흰 배경, 아주 옅은 그림자\n" +
+      "- 이름표는 연한 베이지색 둥근 사각형에 점선 테두리\n\n" +
+      "[글자 규칙]\n" +
+      "- 위 「」 안의 한글을 그림 속에 정확히 그대로 써 주세요.\n" +
+      "- 글자가 깨지거나 뭉개지지 않게 또렷하게 써 주세요.\n" +
+      "- 영어는 이름 옆 괄호 안에만 쓰고, 다른 곳에는 글자를 넣지 마세요.";
+  }
+
+  window.makeSheetPrompt = function(){
+    document.getElementById("sheetOut").textContent = sheetPromptText();
+    document.getElementById("sheetOut").classList.add("on");
+    document.getElementById("sheetRow").style.display = "flex";
+    document.getElementById("sheetLangRow").style.display = "flex";
+    document.getElementById("sheetTip").style.display = "block";
+    toast("그림 주문을 만들었어요!");
+  };
+
+  window.copySheet = function(){
+    copyText(sheetPromptText(), "복사했어요!");
+  };
+
+  // 3번 화면에서 직접 적은 내용으로 그림 주문 만들기
+  window.sheetFromCard = function(){
+    if(!(document.getElementById("f1").value || "").trim()){
+      toast("캐릭터 이름을 먼저 적어요"); return;
+    }
+    makeSheetPrompt();
+    go(2);
+    setTimeout(function(){
+      document.getElementById("sheetOut").scrollIntoView({block:"center"});
+    }, 60);
+  };
+
+  /* ---------- 저장 ---------- */
+  window.saveCard = function(){
+    var v = function(id){ return (document.getElementById(id).value || "").trim(); };
+    var who = v("f0") || "내";
+    var body =
+      "[ " + who + " 캐릭터 카드 ]  2차시\n" +
+      "----------------------------\n" +
+      "1. 캐릭터 이름: " + v("f1") + "\n" +
+      "2. 캐릭터 유형: " + v("f2") + "\n" +
+      "3. 외형 설명: " + v("f3") + "\n" +
+      "4. 성격: " + v("f4") + "\n" +
+      "5. 좋아하는 것: " + v("f5") + "\n" +
+      "6. 특기: " + v("f6") + "\n" +
+      "7. 한 줄 소개: " + v("f7") + "\n" +
+      "----------------------------\n" +
+      "내가 고른 것\n" +
+      "- 성격: " + join("personality","") + "\n" +
+      "- 좋아하는 것: " + join("likes","") + "\n" +
+      "- 잘하는 것: " + join("skills","") + "\n";
+
+    if(!v("f1")){ toast("캐릭터 이름을 먼저 적어요"); return; }
+
+    var blob = new Blob(["﻿" + body], {type:"text/plain;charset=utf-8"});
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = who + "_캐릭터카드.txt";
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(function(){ URL.revokeObjectURL(a.href); }, 1000);
+    toast("저장했어요!");
+  };
+
+  window.resetAll = function(){
+    picked = { personality: [], likes: [], skills: [] };
+    refresh();
+    toast("처음부터 다시!");
+  };
+
+  /* ---------- 토스트 ---------- */
+  var toastTimer = null;
+  function toast(msg){
+    var t = document.getElementById("toast");
+    t.textContent = msg;
+    t.classList.add("on");
+    if(toastTimer){ clearTimeout(toastTimer); }
+    toastTimer = setTimeout(function(){ t.classList.remove("on"); }, 1400);
+  }
+
+  /* ---------- 초기화 ---------- */
+  function init(){
+    var groups = document.querySelectorAll(".group");
+    for(var i=0;i<groups.length;i++){
+      (function(g){
+        buildGroup(g);
+        g.querySelector(".add").addEventListener("click", function(){ addWritein(g); });
+        g.querySelector("input").addEventListener("keydown", function(e){
+          if(e.key === "Enter"){ addWritein(g); }
+        });
+      })(groups[i]);
+    }
+
+    var ml = document.getElementById("magicList");
+    MAGIC.forEach(function(m){
+      var b = document.createElement("button");
+      b.textContent = m;
+      b.addEventListener("click", function(){ copyText(m, "복사했어요!"); });
+      ml.appendChild(b);
+    });
+
+    var tg = document.querySelectorAll(".toggle button[data-mode]");
+    for(var k=0;k<tg.length;k++){
+      tg[k].addEventListener("click", function(){
+        for(var j=0;j<tg.length;j++){ tg[j].classList.remove("on"); }
+        this.classList.add("on");
+        mode = this.getAttribute("data-mode");
+        renderPrompt();
+      });
+    }
+
+    var lg = document.querySelectorAll(".toggle button[data-lang]");
+    for(var q=0;q<lg.length;q++){
+      lg[q].addEventListener("click", function(){
+        for(var j=0;j<lg.length;j++){ lg[j].classList.remove("on"); }
+        this.classList.add("on");
+        sheetLang = this.getAttribute("data-lang");
+        document.getElementById("sheetOut").textContent = sheetPromptText();
+      });
+    }
+
+    var navs = document.querySelectorAll("nav button");
+    for(var n=0;n<navs.length;n++){
+      navs[n].addEventListener("click", function(){
+        go(parseInt(this.getAttribute("data-go"), 10));
+      });
+    }
+
+    refresh();
+  }
+
+  if(document.readyState === "loading"){
+    document.addEventListener("DOMContentLoaded", init);
+  } else {
+    init();
+  }
+})();
+</script>
+</body>
+</html>
