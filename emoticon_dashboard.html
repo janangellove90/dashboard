@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>안나쌤과 함께 이모티콘 만들기 — Gemini/ChatGPT 무료 사용자 가이드</title>
+<style>
+  :root{
+    --bg:#0f1226; --card:#1b1f3d; --card2:#252a52; --accent:#ffd166;
+    --accent2:#06d6a0; --accent3:#ef476f; --accent4:#118ab2; --txt:#f5f6ff; --sub:#aab0d8;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;font-family:'Malgun Gothic','Apple SD Gothic Neo',sans-serif}
+  body{background:var(--bg);color:var(--txt);min-height:100vh}
+  header{padding:22px 30px 10px;text-align:center}
+  header h1{font-size:1.7rem;letter-spacing:-1px}
+  header h1 span{color:var(--accent)}
+  header p{color:var(--sub);margin-top:6px;font-size:.95rem}
+  nav{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;padding:18px 10px}
+  nav button{
+    padding:12px 20px;border:none;border-radius:30px;background:var(--card);
+    color:var(--txt);font-size:1rem;font-weight:700;cursor:pointer;transition:.2s
+  }
+  nav button:hover{transform:translateY(-2px)}
+  nav button.active{background:var(--accent);color:#222}
+  main{max-width:1050px;margin:0 auto;padding:10px 24px 60px}
+  section{display:none;animation:fade .3s}
+  section.show{display:block}
+  @keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1}}
+  h2{font-size:1.4rem;margin:18px 0 14px;color:var(--accent)}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px}
+  .card{background:var(--card);border-radius:16px;padding:20px;line-height:1.55}
+  .card h3{margin-bottom:8px;font-size:1.05rem}
+  .card .num{display:inline-block;width:34px;height:34px;border-radius:50%;background:var(--accent2);
+    color:#04331f;text-align:center;line-height:34px;font-weight:900;margin-bottom:10px;font-size:1.1rem}
+  .card small{color:var(--sub)}
+  table{width:100%;border-collapse:collapse;margin:12px 0;background:var(--card);border-radius:12px;overflow:hidden}
+  th,td{padding:10px 12px;text-align:center;border-bottom:1px solid #33396b;font-size:.92rem}
+  th{background:var(--card2);color:var(--accent)}
+  td:first-child{font-weight:700}
+  .ok{color:var(--accent2);font-weight:900}
+  .no{color:var(--accent3);font-weight:900}
+  .warn{background:linear-gradient(90deg,#3d1b2a,#2a1b3d);border-left:6px solid var(--accent3);
+    padding:16px 18px;border-radius:10px;margin:14px 0;line-height:1.6}
+  .quiz{background:var(--card);border-radius:16px;padding:20px;margin:12px 0}
+  .quiz p{font-size:1.05rem;margin-bottom:12px;font-weight:700}
+  .quiz .btns{display:flex;gap:12px}
+  .quiz button{flex:1;padding:14px;border:none;border-radius:12px;font-size:1.3rem;font-weight:900;cursor:pointer}
+  .quiz .o{background:#0e3f33;color:var(--accent2)}
+  .quiz .x{background:#40182a;color:var(--accent3)}
+  .quiz .result{margin-top:12px;font-size:1rem;display:none;line-height:1.5}
+  .facegrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;max-width:420px;margin:14px auto}
+  .facecell{aspect-ratio:1;border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;
+    color:#111;font-weight:800;font-size:.78rem;text-align:center;padding:4px}
+  .facecell .emo{font-size:1.5rem}
+  .samplecard{border-top:6px solid var(--accent4)}
+  .samplecard .tags{margin:8px 0;color:var(--sub);font-size:.85rem}
+  .samplecard .prompt{background:#11142e;border-radius:8px;padding:8px 10px;font-family:Consolas,monospace;
+    font-size:.8rem;color:#9fe8ff;margin-top:10px;word-break:break-all}
+  .dialwrap{background:var(--card);border-radius:16px;padding:26px;text-align:center}
+  .dialface{width:130px;height:130px;border-radius:50%;margin:0 auto 14px;display:flex;align-items:center;justify-content:center;
+    font-size:3.2rem;transition:.2s}
+  .dialname{font-size:1.6rem;font-weight:900;margin-bottom:4px}
+  .dialweather{font-size:1.05rem;color:var(--sub);margin-bottom:18px}
+  input[type=range]{width:80%;max-width:520px;accent-color:var(--accent)}
+  .scale{display:flex;justify-content:space-between;width:80%;max-width:520px;margin:6px auto 6px;color:var(--sub);font-size:.85rem}
+  .dialprompt{margin-top:16px;background:#11142e;border-radius:8px;padding:10px 14px;font-family:Consolas,monospace;
+    font-size:.85rem;color:#9fe8ff;display:inline-block}
+  .builder{display:grid;grid-template-columns:1.1fr 1fr;gap:16px}
+  .checks{display:grid;grid-template-columns:1fr 1fr;gap:6px;max-height:340px;overflow-y:auto;padding-right:6px}
+  .checks label{display:flex;align-items:center;gap:6px;background:#11142e;border-radius:8px;padding:8px 10px;font-size:.85rem;cursor:pointer}
+  .out{background:#11142e;border:2px dashed var(--accent);border-radius:12px;padding:16px;
+    font-family:Consolas,monospace;font-size:.9rem;line-height:1.6;min-height:150px;word-break:break-word;white-space:pre-wrap}
+  .copy{margin-top:12px;padding:12px 28px;border:none;border-radius:10px;background:var(--accent);
+    font-weight:900;font-size:1rem;cursor:pointer}
+  .tip{background:var(--card2);border-left:6px solid var(--accent2);padding:14px 16px;border-radius:10px;margin:14px 0;line-height:1.6}
+  footer{text-align:center;color:var(--sub);font-size:.78rem;padding:20px}
+  @media(max-width:760px){.builder{grid-template-columns:1fr}}
+  .uploadbox{border:2px dashed #444a80;border-radius:14px;padding:22px;text-align:center;background:var(--card)}
+  .uploadbox input[type=file]{margin-top:10px;color:var(--sub)}
+  .imgpreview{max-width:220px;max-height:220px;border-radius:12px;margin:14px auto 0;display:none;border:3px solid var(--accent4)}
+  .analyzebtn{margin-top:16px;padding:12px 26px;border:none;border-radius:10px;background:var(--accent2);
+    color:#04331f;font-weight:900;font-size:1rem;cursor:pointer}
+  .analyzebtn:disabled{opacity:.5;cursor:not-allowed}
+  .status{margin-top:10px;color:var(--sub);font-size:.9rem;min-height:1.2em}
+  .analysiscard{background:var(--card);border-radius:16px;padding:18px;margin-top:16px;display:none;line-height:1.6}
+  .analysiscard h4{color:var(--accent);margin-bottom:6px;font-size:.95rem}
+  .analysiscard p{margin-bottom:12px;font-size:.92rem}
+  .exprow{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:16px 0}
+  .exprow select{padding:10px;border-radius:10px;border:1px solid #444a80;background:#11142e;color:var(--txt);font-size:1rem}
+  .checklist2{list-style:none;font-size:.9rem;color:var(--sub);line-height:1.8}
+  .checklist2 li:before{content:"☐ ";color:var(--accent)}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>🌺 안나쌤과 함께 <span>이모티콘</span> 만들기</h1>
+  <p>Gemini / ChatGPT 무료 사용자를 위한 초등 이모티콘 제작 수업 · 2026</p>
+</header>
+
+<nav>
+  <button class="active" data-tab="t1">① 사용법</button>
+  <button data-tab="t2">② 요금제·저작권</button>
+  <button data-tab="t3">③ 표정 샘플</button>
+  <button data-tab="t4">④ 감정 다이얼 체험</button>
+  <button data-tab="t6">⑤ 내 캐릭터로 만들기</button>
+  <button data-tab="t5">⑥ 프롬프트 빌더</button>
+</nav>
+
+<main>
+
+<!-- ① 사용법 -->
+<section id="t1" class="show">
+  <h2>동백이 표정 그리드, 이렇게 만들어요</h2>
+  <div class="grid">
+    <div class="card"><span class="num">1</span>
+      <h3>접속하기</h3>
+      Gemini(gemini.google.com) 또는 ChatGPT(chatgpt.com) 접속 → 구글/이메일 계정 로그인<br><small>둘 다 무료 계정으로 시작 가능</small></div>
+    <div class="card"><span class="num">2</span>
+      <h3>표정 고르기</h3>
+      워크지에서 16개 표정 중 만들고 싶은 것 선택<br><small>색·날씨로 감정을 먼저 표현해 보기</small></div>
+    <div class="card"><span class="num">3</span>
+      <h3>프롬프트 넣기</h3>
+      ⑥탭에서 만든 완성 프롬프트를 채팅창에 붙여넣기<br><small>"4x4 grid" 처럼 칸 수를 꼭 적어야 해요</small></div>
+    <div class="card"><span class="num">4</span>
+      <h3>생성·저장</h3>
+      약 10~30초 뒤 이미지 완성 → 다운로드<br><small>마음에 안 들면 "같은 캐릭터, 표정만 다르게"라고 다시 요청</small></div>
+  </div>
+  <div class="tip">💡 <b>선생님 팁</b> : 무료 계정은 하루 생성 횟수가 정해져 있어요. 프롬프트는 워크지에 미리 써서 한 번에 신중하게 요청해요!</div>
+</section>
+
+<!-- ② 요금제·저작권 -->
+<section id="t2">
+  <h2>Gemini vs ChatGPT, 무료로 얼마나 만들 수 있을까?</h2>
+  <table>
+    <tr><th>항목</th><th>Gemini 무료</th><th>ChatGPT 무료</th><th>유료 플랜</th></tr>
+    <tr><td>하루 이미지 생성</td><td>최대 약 20장</td><td>약 2~3장 (24시간 기준)</td><td>수십~수백 장 (플랜별 상이)</td></tr>
+    <tr><td>일관된 캐릭터 반복</td><td class="ok">O (대화 이어서 조정)</td><td class="ok">O</td><td class="ok">O</td></tr>
+    <tr><td>상업적 이용</td><td colspan="3">확인 필요 — 서비스 약관에 따라 다름</td></tr>
+  </table>
+  <div class="warn">⚠️ <b>꼭 기억하세요!</b><br>
+    ① 무료 계정은 <b>하루 생성 횟수 제한</b>이 있어요 — 위 숫자는 2026년 9월 기준이며 자주 바뀌니 접속 화면의 안내를 확인해요.<br>
+    ② 학교 발표·개인 감상 목적은 대체로 괜찮지만, <b>판매·상업적 이용 가능 여부는 반드시 공식 도움말에서 재확인</b>해요.<br>
+    ③ 완성 이모티콘을 공유할 때는 "Gemini/ChatGPT로 만들었어요"라고 출처를 밝혀요.<br>
+    <small>최신 정보는 gemini.google.com, help.openai.com 에서 확인하세요.</small>
+  </div>
+
+  <h2>O/X 퀴즈에 도전!</h2>
+  <div class="quiz" data-answer="o">
+    <p>Q1. 이미지 생성 무료 계정도 하루에 만들 수 있는 횟수가 정해져 있다?</p>
+    <div class="btns"><button class="o">O</button><button class="x">X</button></div>
+    <div class="result"></div>
+    <template>정답은 <b>O</b>! 무료 계정은 하루 생성 횟수 제한이 있어서, 프롬프트를 미리 준비하는 게 중요해요.</template>
+  </div>
+  <div class="quiz" data-answer="x">
+    <p>Q2. ChatGPT 무료 계정은 Gemini처럼 하루 20장까지 만들 수 있다?</p>
+    <div class="btns"><button class="o">O</button><button class="x">X</button></div>
+    <div class="result"></div>
+    <template>정답은 <b>X</b>! ChatGPT 무료는 하루 약 2~3장으로 더 적어요. 그래서 신중하게 프롬프트를 써야 해요.</template>
+  </div>
+  <div class="quiz" data-answer="o">
+    <p>Q3. 완성한 이모티콘을 친구들 앞에서 발표 자료로 보여주는 것은 괜찮다?</p>
+    <div class="btns"><button class="o">O</button><button class="x">X</button></div>
+    <div class="result"></div>
+    <template>정답은 <b>O</b>! 교육·개인 활동 목적으로 보여주는 건 괜찮아요. 다만 팔거나 광고에 쓰는 건 별도 확인이 필요해요.</template>
+  </div>
+</section>
+
+<!-- ③ 표정 샘플 -->
+<section id="t3">
+  <h2>동백이 표정 그리드 미리보기 (예시 모형)</h2>
+  <p style="color:var(--sub);margin-bottom:10px">실제 학생 결과물이 나오면 이 자리에 스크린샷으로 바꿔주세요.</p>
+  <div class="facegrid" id="faceGrid"></div>
+  <h2 style="margin-top:26px">표정별 색·날씨 카드 (6종 예시)</h2>
+  <div class="grid" id="sampleCards"></div>
+  <div class="tip">💡 완성 그리드는 emoticon-splitter로 4x4 낱장 스티커(360x360)로 바로 나눌 수 있어요.</div>
+</section>
+
+<!-- ④ 감정 다이얼 체험 -->
+<section id="t4">
+  <h2>감정을 돌리면 색·날씨가 바뀌어요</h2>
+  <div class="dialwrap">
+    <div class="dialface" id="dialFace">😊</div>
+    <div class="dialname" id="dialName">기쁨</div>
+    <div class="dialweather" id="dialWeather">봄 햇살 같은 노란빛</div>
+    <input type="range" id="dialSlider" min="0" max="15" value="0" step="1">
+    <div class="scale"><span>1번</span><span id="dialPos">1 / 16</span><span>16번</span></div>
+    <div class="dialprompt" id="dialPrompt">joyful smiling</div>
+  </div>
+  <table>
+    <tr><th>번호</th><th>표정</th><th>색</th><th>날씨</th></tr>
+    <tbody id="dialTable"></tbody>
+  </table>
+</section>
+
+<!-- ⑤ 내 캐릭터로 만들기 -->
+<section id="t6">
+  <h2>내 그림을 넣고, 캐릭터 스타일을 분석해요</h2>
+  <div class="uploadbox">
+    <div>① 캐릭터 그림을 올려주세요 (사진·그림 파일)</div>
+    <input type="file" id="charImgInput" accept="image/*">
+    <img id="charImgPreview" class="imgpreview">
+  </div>
+  <div style="text-align:center">
+    <button class="analyzebtn" id="analyzeBtn" disabled>🔍 캐릭터 분석하기</button>
+    <div class="status" id="analyzeStatus"></div>
+  </div>
+
+  <div class="analysiscard" id="analysisCard">
+    <h4>② AI가 읽은 캐릭터 특징</h4>
+    <p id="analysisText"></p>
+  </div>
+
+  <div class="tip">💡 이 탭은 Anthropic API로 그림을 <b>분석</b>만 해요. 분석이 끝나면 자동으로 ⑥탭으로 이동해서, 방금 분석한 캐릭터·스타일이 프롬프트에 반영돼요.</div>
+</section>
+
+<!-- ⑥ 프롬프트 빌더 -->
+<section id="t5">
+  <h2>내가 고른 표정으로 프롬프트 완성하기</h2>
+  <div class="tip">🔑 <b>황금 공식</b> : <b style="color:var(--accent2)">캐릭터 설명</b> → <b style="color:var(--accent)">"4x4 grid"</b> → <b style="color:var(--accent3)">고른 표정 목록</b> 순서로 넣으면 한 번에 정리된 그리드가 나와요!</div>
+  <div class="status" id="charSourceStatus" style="text-align:center;margin-bottom:10px"></div>
+  <div style="text-align:center;margin-bottom:14px">
+    <label style="background:var(--card);padding:10px 18px;border-radius:30px;display:inline-flex;align-items:center;gap:8px;cursor:pointer;font-weight:700">
+      <input type="checkbox" id="stickerModeToggle" checked style="width:18px;height:18px">
+      🏷️ 스티커 모드 (흰 테두리 다이컷 느낌)
+    </label>
+  </div>
+  <div class="builder">
+    <div class="card">
+      <label style="font-weight:700;color:var(--accent);display:block;margin-bottom:8px">표정 선택 (8~16개 권장)</label>
+      <div class="checks" id="checkList"></div>
+    </div>
+    <div class="card">
+      <label style="font-weight:700;color:var(--accent);display:block;margin-bottom:8px">장면 설명 (한글)</label>
+      <div class="out" id="bOutKo" style="margin-bottom:16px"></div>
+      <label style="font-weight:700;color:var(--accent);display:block;margin-bottom:8px">완성된 프롬프트 (영문)</label>
+      <div class="out" id="bOut"></div>
+      <button class="copy" id="copyBtn">📋 영문 프롬프트 복사</button>
+    </div>
+  </div>
+</section>
+
+</main>
+<footer>동백이 이모티콘 수업용 대시보드 · Gemini/ChatGPT 무료 사용자 가이드 · 2026년 9월 기준, 최신 정책은 각 서비스 공식 도움말에서 확인하세요</footer>
+
+<script>
+var charDescriptionEn=null, charDescriptionKo=null, charStyleEn=null, charStyleKo=null;
+var FACES=[
+  {name:'기쁨',emo:'😊',color:'#FFD166',weather:'봄 햇살 같은 노란빛',en:'joyful smiling'},
+  {name:'슬픔',emo:'😢',color:'#4D96FF',weather:'가랑비 같은 파란빛',en:'crying sad'},
+  {name:'화남',emo:'😠',color:'#EF476F',weather:'천둥번개 같은 빨간빛',en:'angry steaming'},
+  {name:'놀람',emo:'😲',color:'#FFE8A3',weather:'별똥별 같은 반짝임',en:'surprised sparkle'},
+  {name:'사랑',emo:'😍',color:'#FF6FA5',weather:'맑은 하늘 같은 분홍빛',en:'loving heart eyes'},
+  {name:'부끄러움',emo:'😳',color:'#FF8FA3',weather:'노을 같은 붉은빛',en:'shy blushing'},
+  {name:'인사',emo:'👋',color:'#06D6A0',weather:'산들바람 같은 초록빛',en:'waving hello'},
+  {name:'축하박수',emo:'👏',color:'#FFC300',weather:'폭죽 같은 금빛',en:'clapping celebrating'},
+  {name:'궁금',emo:'🤔',color:'#9B5DE5',weather:'안개 같은 보라빛',en:'curious wondering'},
+  {name:'자신감',emo:'✌️',color:'#FB8B24',weather:'쨍쨍한 해 같은 주황빛',en:'confident peace sign'},
+  {name:'졸림',emo:'😴',color:'#3A0CA3',weather:'별이 뜬 밤 같은 남색',en:'sleepy yawning'},
+  {name:'배고픔',emo:'🤤',color:'#C08552',weather:'김이 모락모락 나는 갈색',en:'hungry drooling'},
+  {name:'아픔',emo:'🤕',color:'#8D99AE',weather:'흐린 날 같은 회색',en:'hurt wincing'},
+  {name:'응원',emo:'📣',color:'#2EC4B6',weather:'무지개 같은 청록빛',en:'cheering supportive'},
+  {name:'미안',emo:'🙏',color:'#B8B8FF',weather:'이슬비 같은 연보라빛',en:'sorry apologetic'},
+  {name:'최고',emo:'👍',color:'#E63946',weather:'맑은 날 동백꽃 빨간빛',en:'thumbs up best'}
+];
+
+// ---------- 탭 ----------
+function switchTab(tabId){
+  document.querySelectorAll('nav button').forEach(function(b){b.classList.remove('active')});
+  document.querySelectorAll('main section').forEach(function(s){s.classList.remove('show')});
+  var btn=document.querySelector('nav button[data-tab="'+tabId+'"]');
+  if(btn)btn.classList.add('active');
+  document.getElementById(tabId).classList.add('show');
+}
+document.querySelectorAll('nav button').forEach(function(btn){
+  btn.addEventListener('click',function(){switchTab(btn.dataset.tab);});
+});
+
+// ---------- 퀴즈 ----------
+document.querySelectorAll('.quiz').forEach(function(q){
+  var ans=q.dataset.answer, res=q.querySelector('.result'), exp=q.querySelector('template').innerHTML;
+  q.querySelectorAll('.btns button').forEach(function(b){
+    b.addEventListener('click',function(){
+      var pick=b.classList.contains('o')?'o':'x';
+      res.style.display='block';
+      res.innerHTML=(pick===ans?'🎉 딩동댕! ':'😅 땡! ')+exp;
+      res.style.color=(pick===ans)?'#06d6a0':'#ffd166';
+    });
+  });
+});
+
+// ---------- ③ 표정 그리드 미리보기 + 샘플 카드 ----------
+var fg=document.getElementById('faceGrid');
+FACES.forEach(function(f){
+  var d=document.createElement('div');
+  d.className='facecell';
+  d.style.background=f.color;
+  d.innerHTML='<div class="emo">'+f.emo+'</div><div>'+f.name+'</div>';
+  fg.appendChild(d);
+});
+var sc=document.getElementById('sampleCards');
+[0,2,6,9,13,15].forEach(function(i){
+  var f=FACES[i];
+  var d=document.createElement('div');
+  d.className='card samplecard';
+  d.innerHTML='<h3>'+f.emo+' '+f.name+'</h3><div class="tags">'+f.weather+'</div>'
+    +'<div class="prompt">'+f.en+'</div>';
+  sc.appendChild(d);
+});
+
+// ---------- ④ 감정 다이얼 ----------
+var dialFace=document.getElementById('dialFace'), dialName=document.getElementById('dialName'),
+    dialWeather=document.getElementById('dialWeather'), dialPrompt=document.getElementById('dialPrompt'),
+    dialPos=document.getElementById('dialPos'), dialSlider=document.getElementById('dialSlider');
+function updateDial(i){
+  var f=FACES[i];
+  dialFace.textContent=f.emo;
+  dialFace.style.background=f.color;
+  dialName.textContent=f.name;
+  dialWeather.textContent=f.weather;
+  dialPrompt.textContent=f.en;
+  dialPos.textContent=(i+1)+' / 16';
+}
+dialSlider.addEventListener('input',function(){updateDial(+dialSlider.value)});
+updateDial(0);
+var dt=document.getElementById('dialTable');
+FACES.forEach(function(f,i){
+  var tr=document.createElement('tr');
+  tr.innerHTML='<td>'+(i+1)+'</td><td>'+f.emo+' '+f.name+'</td><td>'+f.color+'</td><td>'+f.weather+'</td>';
+  dt.appendChild(tr);
+});
+
+// ---------- ⑤ 프롬프트 빌더 ----------
+var cl=document.getElementById('checkList'), bOut=document.getElementById('bOut');
+FACES.forEach(function(f,i){
+  var lab=document.createElement('label');
+  lab.innerHTML='<input type="checkbox" data-i="'+i+'" '+(i<8?'checked':'')+'> '+f.emo+' '+f.name;
+  cl.appendChild(lab);
+});
+var charSourceStatus=document.getElementById('charSourceStatus');
+var bOutKo=document.getElementById('bOutKo');
+var DEFAULT_CHAR_EN='a cute chubby mascot character themed after a red camellia flower (rounded body, simple thick black outline, sticker style, no shading gradients)';
+var DEFAULT_CHAR_KO='빨간 동백꽃을 모티프로 한 통통한 마스코트';
+
+function computeGrid(n){
+  if(n<=1)return{rows:1,cols:1};
+  if(n===2)return{rows:1,cols:2};
+  if(n===3)return{rows:1,cols:3};
+  if(n===4)return{rows:2,cols:2};
+  var best=null;
+  [2,3,4].forEach(function(rows){
+    var cols=Math.ceil(n/rows);
+    var waste=rows*cols-n;
+    var diff=Math.abs(rows-cols);
+    if(!best||waste<best.waste||(waste===best.waste&&diff<best.diff)){
+      best={rows:rows,cols:cols,waste:waste,diff:diff};
+    }
+  });
+  return best;
+}
+
+function build(){
+  var pickedIdx=[];
+  cl.querySelectorAll('input:checked').forEach(function(cb){pickedIdx.push(+cb.dataset.i)});
+  var n=pickedIdx.length;
+  if(n===0){bOut.textContent='표정을 1개 이상 선택해 주세요.';bOutKo.textContent='';return;}
+  var g=computeGrid(n);
+  var total=g.rows*g.cols, waste=total-n;
+  var charDesc=charDescriptionEn?charDescriptionEn:DEFAULT_CHAR_EN;
+  var charDescKo=charDescriptionKo?charDescriptionKo:DEFAULT_CHAR_KO;
+  var styleClause=(charDescriptionEn&&charStyleEn)?(', in '+charStyleEn+' style'):'';
+  var stickerMode=document.getElementById('stickerModeToggle').checked;
+  if(charDescriptionEn){
+    charSourceStatus.textContent='✅ ⑤탭에서 분석한 캐릭터("'+charDescriptionKo+'")와 스타일("'+(charStyleKo||'-')+'")을 반영했어요.';
+    charSourceStatus.style.color='var(--accent2)';
+  }else{
+    charSourceStatus.textContent='⚠ 아직 캐릭터 분석 전이에요 — 기본 동백이 캐릭터로 만들어요. ⑤탭에서 먼저 그림을 분석해 보세요.';
+    charSourceStatus.style.color='var(--sub)';
+  }
+
+  var cellListEn=pickedIdx.map(function(i,pos){return 'cell '+(pos+1)+': '+FACES[i].en;}).join(', ');
+  var cellListKo=pickedIdx.map(function(i,pos){return (pos+1)+'번칸: '+FACES[i].emo+' '+FACES[i].name;}).join('\n');
+  var wasteEn=waste>0?(' Leave the remaining '+waste+' cell(s) at the end blank/empty.'):'';
+  var wasteKo=waste>0?('\n(남는 '+waste+'칸은 비워두기)'):'';
+  var stickerEn=stickerMode?' Each character in every cell has a thick white die-cut sticker border outline (like a printed vinyl sticker) clearly separating it from the plain white background.':'';
+  var stickerKo=stickerMode?'\n스티커 모드: 각 칸의 캐릭터 둘레에 흰색 두꺼운 테두리(다이컷 스티커 느낌)를 넣어 배경과 분리':'';
+
+  var text='An illustration of '+charDesc+styleClause+', arranged in a '+g.rows+'x'+g.cols+' grid ('+g.rows+' rows, '+g.cols+' columns, '+total+' cells total) on a plain white background, numbered left-to-right then top-to-bottom. '
+    +cellListEn+'.'+wasteEn+stickerEn+' '
+    +'Consistent character design and proportions in every filled cell'+(styleClause?'':', kawaii sticker art style')+', '
+    +'bold outlines, flat colors, no background clutter, evenly spaced grid, high contrast for easy cutting.';
+  bOut.textContent=text;
+
+  bOutKo.textContent=charDescKo+' 캐릭터가 '+g.rows+'x'+g.cols+' 그리드(총 '+total+'칸) 안에서 표정을 짓는 스티커 시트\n'
+    +cellListKo+wasteKo+(charStyleKo?('\n스타일: '+charStyleKo):'')+stickerKo;
+}
+cl.addEventListener('change',build);
+document.getElementById('stickerModeToggle').addEventListener('change',build);
+build();
+function selectBoxText(el){
+  try{
+    var range=document.createRange();
+    range.selectNodeContents(el);
+    var sel=window.getSelection();
+    sel.removeAllRanges();
+    sel.addRange(range);
+  }catch(e){}
+}
+function copyToClipboard(text,el){
+  function legacyFallback(){
+    var ok=false;
+    try{
+      var ta=document.createElement('textarea');
+      ta.value=text; ta.style.position='fixed'; ta.style.left='-9999px';
+      document.body.appendChild(ta); ta.focus(); ta.select();
+      ok=document.execCommand('copy');
+      document.body.removeChild(ta);
+    }catch(e){ok=false;}
+    if(ok){
+      alert('복사 완료! Gemini/ChatGPT 채팅창에 붙여넣으세요.');
+    }else{
+      selectBoxText(el);
+      alert('자동 복사가 막혀 있어요. 방금 텍스트 상자가 전체 선택됐어요 — Ctrl+C(맥은 Cmd+C)로 복사해 주세요.');
+    }
+  }
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text)
+      .then(function(){alert('복사 완료! Gemini/ChatGPT 채팅창에 붙여넣으세요.');})
+      .catch(legacyFallback);
+  }else{
+    legacyFallback();
+  }
+}
+document.getElementById('copyBtn').addEventListener('click',function(){
+  copyToClipboard(bOut.textContent, bOut);
+});
+</script>
+<script>
+// ---------- ⑤ 내 캐릭터로 만들기 (업로드 + 분석만 담당, 프롬프트 완성은 ⑥탭에서) ----------
+var charImgInput=document.getElementById('charImgInput'), charImgPreview=document.getElementById('charImgPreview'),
+    analyzeBtn=document.getElementById('analyzeBtn'), analyzeStatus=document.getElementById('analyzeStatus'),
+    analysisCard=document.getElementById('analysisCard'), analysisText=document.getElementById('analysisText');
+
+var uploadedBase64=null, uploadedMediaType=null;
+
+charImgInput.addEventListener('change',function(){
+  var file=charImgInput.files[0];
+  if(!file)return;
+  uploadedMediaType=file.type||'image/png';
+  var reader=new FileReader();
+  reader.onload=function(){
+    var dataUrl=reader.result;
+    uploadedBase64=dataUrl.split(',')[1];
+    charImgPreview.src=dataUrl;
+    charImgPreview.style.display='block';
+    analyzeBtn.disabled=false;
+    analyzeStatus.textContent='';
+    analysisCard.style.display='none';
+  };
+  reader.readAsDataURL(file);
+});
+
+analyzeBtn.addEventListener('click',function(){
+  if(!uploadedBase64)return;
+  analyzeBtn.disabled=true;
+  analyzeStatus.textContent='분석 중이에요... (몇 초 걸려요)';
+  fetch('https://api.anthropic.com/v1/messages',{
+    method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({
+      model:'claude-sonnet-4-6',
+      max_tokens:500,
+      messages:[{
+        role:'user',
+        content:[
+          {type:'image', source:{type:'base64', media_type: uploadedMediaType, data: uploadedBase64}},
+          {type:'text', text:'이 이미지 속 캐릭터의 외형과 그림 스타일을 분석해줘. 아래 JSON 형식으로만 답해줘. 다른 말은 하지 마: '
+            +'{"character_ko":"캐릭터를 한 문장으로 한글 설명","colors":"주요 색상 한글로","style":"그림체(수채화/카툰/픽셀 등) 한글로",'
+            +'"style_en":"위 그림체를 이미지 생성 프롬프트에 바로 쓸 수 있는 영어 스타일 키워드 (예: watercolor, flat cartoon, pixel art)",'
+            +'"features":"특징적인 부분 한글로 (예: 큰 눈, 동백꽃 장식 등)",'
+            +'"description_en":"위 내용을 종합해 이미지 생성 프롬프트에 바로 쓸 수 있는 영어 캐릭터 묘사 한 문장 (외형만, 표정과 그림 스타일은 넣지 말 것)"}'}
+        ]
+      }]
+    })
+  }).then(function(res){return res.json();}).then(function(data){
+    var textBlock=(data.content||[]).find(function(c){return c.type==='text';});
+    if(!textBlock){throw new Error('no text');}
+    var clean=textBlock.text.replace(/```json|```/g,'').trim();
+    var parsed=JSON.parse(clean);
+    charDescriptionEn=parsed.description_en;
+    charDescriptionKo=parsed.character_ko;
+    charStyleEn=parsed.style_en;
+    charStyleKo=parsed.style;
+    analysisText.innerHTML='<b>캐릭터</b>: '+parsed.character_ko+'<br><b>색상</b>: '+parsed.colors
+      +'<br><b>화풍</b>: '+parsed.style+'<br><b>특징</b>: '+parsed.features;
+    analysisCard.style.display='block';
+    analyzeStatus.textContent='분석 완료! ⑥ 프롬프트 빌더로 이동할게요...';
+    analyzeBtn.disabled=false;
+    if(typeof build==='function')build();
+    setTimeout(function(){switchTab('t5');},900);
+  }).catch(function(err){
+    analyzeStatus.textContent='분석에 실패했어요. 인터넷 연결을 확인하고 다시 눌러주세요.';
+    analyzeBtn.disabled=false;
+  });
+});
+</script>
+</body>
+</html>
